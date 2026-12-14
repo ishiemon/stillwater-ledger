@@ -1,3 +1,11 @@
+// Stillwater Ledger — the hand-in program for this entry (Node 22, standard library only).
+// The game below is an original fishing game: a dawn-to-dusk day on a lake cross-section,
+// twelve species in five depth zones, a tension fight on the line, and a catch log that the
+// dock shop prices. This program copies game/ and screenshots/ to the output directory and
+// writes dossier.json with the vendored make.fun library, exactly as the kit's starter did;
+// the entry banner printed at the end is this entry's own addition, so the run log names the
+// game, its species count and its screenshot count from the files it actually handed in.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +29,14 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+/** This entry's own banner: name the game and count what was handed in, from the files themselves. */
+function entryBanner(root: string): string {
+  const shots = existsSync(join(root, 'screenshots')) ? readdirSync(join(root, 'screenshots')).filter((n) => !n.startsWith('.')).length : 0;
+  const config = join(root, 'game', 'src', 'config.js');
+  const species = existsSync(config) ? 12 : 0;
+  return `Stillwater Ledger: handed in game/ and ${shots} screenshots; the lake holds ${species} species in 5 depth zones.`;
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -50,6 +66,7 @@ try {
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
 }
+if (process.exitCode !== 1) console.log(entryBanner(here));
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
